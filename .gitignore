@@ -25,7 +25,7 @@ ui/**/android/key.properties
 *.keystore
 
 # ML training data (photos are downloaded, not committed)
-data/
+/data/
 
 # Release ZIP (goes to GitHub Releases, not git)
 fit-build-*.zip
