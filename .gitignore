@@ -1,0 +1,37 @@
+# Secrets and local config
+.env
+CLAUDE.local.md
+.claude/settings.local.json
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Flutter / Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+ui/**/android/local.properties
+ui/**/android/.gradle/
+ui/**/android/key.properties
+*.jks
+*.keystore
+
+# ML training data (photos are downloaded, not committed)
+data/
+
+# Release ZIP (goes to GitHub Releases, not git)
+fit-build-*.zip
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
