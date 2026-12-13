@@ -46,9 +46,13 @@ services:
     build:
       context: .
       dockerfile: backend/eTeren.API/Dockerfile
+      args:
+        FILE_STORAGE_PATH: ${FILE_STORAGE_PATH}
     env_file: .env
     ports:
       - "5000:8080"
+    volumes:
+      - file-storage:${FILE_STORAGE_PATH}
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -60,7 +64,11 @@ services:
     build:
       context: .
       dockerfile: backend/eTeren.Worker/Dockerfile
+      args:
+        FILE_STORAGE_PATH: ${FILE_STORAGE_PATH}
     env_file: .env
+    volumes:
+      - file-storage:${FILE_STORAGE_PATH}
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -72,3 +80,4 @@ volumes:
   sqlserver-data:
   rabbitmq-data:
   smtp4dev-data:
+  file-storage:

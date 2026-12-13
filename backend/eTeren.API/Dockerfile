@@ -10,8 +10,11 @@ COPY backend/ .
 RUN dotnet publish eTeren.API/eTeren.API.csproj -c Release -o /app/publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble AS final
+ARG FILE_STORAGE_PATH
 WORKDIR /app
 COPY --from=build /app/publish .
+# The shared named volume is mounted here; a new volume takes this folder's owner, so the app user can write.
+RUN mkdir -p "$FILE_STORAGE_PATH" && chown "$APP_UID" "$FILE_STORAGE_PATH"
 EXPOSE 8080
 USER $APP_UID
 ENTRYPOINT ["dotnet", "eTeren.API.dll"]

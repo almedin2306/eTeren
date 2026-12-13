@@ -2,6 +2,7 @@ using eTeren.API.Middleware;
 using eTeren.Database;
 using eTeren.Database.Seed;
 using eTeren.Model.Options;
+using eTeren.Services.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -11,6 +12,10 @@ var databaseOptions = DatabaseOptions.FromConfiguration(builder.Configuration);
 builder.Services.AddDbContext<ETerenDbContext>(options => options.UseSqlServer(databaseOptions.ConnectionString));
 builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<DatabaseInitializer>();
+
+builder.Services.AddSingleton(RabbitMqOptions.FromConfiguration(builder.Configuration));
+builder.Services.AddSingleton<RabbitMqConnection>();
+builder.Services.AddSingleton<IMessagePublisher, RabbitMqMessagePublisher>();
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen(options =>

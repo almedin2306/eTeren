@@ -8,11 +8,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
-    <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
+    <PackageReference Include="Microsoft.ML.Vision" Version="6.0.0" />
+    <PackageReference Include="SciSharp.TensorFlow.Redist" Version="2.11.4" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\eTeren.Model\eTeren.Model.csproj" />
-    <ProjectReference Include="..\eTeren.Database\eTeren.Database.csproj" />
+    <ProjectReference Include="..\eTeren.Services\eTeren.Services.csproj" />
   </ItemGroup>
 </Project>
