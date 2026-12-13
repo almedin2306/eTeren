@@ -17,7 +17,7 @@ Field-biology application for Bosnia and Herzegovina: observations with photos a
    docker compose up --build
    ```
 
-4. Wait until the `api` log shows `Seeding finished` and the `worker` log shows `Loaded species model` and `Listening on queue species-prediction-requested`.
+4. Wait until the `api` log shows `Seeding finished` and the `worker` log shows `Loaded species model` and `Listening on queue email-requested`.
 
 On the first start the API creates the database `220250`, applies the migrations and seeds the reference data and the test accounts. Later starts apply only new migrations and add nothing twice.
 
@@ -38,6 +38,14 @@ On the first start the API creates the database `220250`, applies the migrations
 | RabbitMQ management | http://localhost:15672 (user and password from `.env`) |
 | smtp4dev (e-mail inbox) | http://localhost:3000 |
 | SQL Server | localhost,1433 (user `sa`, password from `.env`), database `220250` |
+
+## Using the API in Swagger
+
+1. `POST /api/auth/login` with a test account and copy `accessToken` from the response.
+2. Click **Authorize**, paste the token (without the word `Bearer`) and confirm.
+3. An access token is valid for 15 minutes. To get a new one, log in again, or keep the old token in **Authorize**, call `POST /api/auth/refresh` with the `refreshToken` from the last response, and paste the new `accessToken` into **Authorize**.
+
+A password reset code (`POST /api/auth/forgot-password`) is sent by the Worker and arrives in the smtp4dev inbox at http://localhost:3000. The test accounts use `@example.com` addresses, for example `mobile@example.com`.
 
 ## Development
 

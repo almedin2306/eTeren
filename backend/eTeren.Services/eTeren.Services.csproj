@@ -7,7 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Not used directly: replaces version 10.0.2 that JsonWebTokens brings, which has a known vulnerability. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.2" />
     <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
   </ItemGroup>
 

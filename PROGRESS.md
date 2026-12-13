@@ -4,7 +4,7 @@ Claude updates this file at the end of every phase (`/end-phase`). Keep it short
 
 ## Current phase
 
-Phase 3: Authentication. Not started.
+Phase 4: Desktop shell, reference data, species. Not started.
 
 ## Phases
 
@@ -13,7 +13,7 @@ Phase 3: Authentication. Not started.
 | 0 | Repository and Docker skeleton | Done |
 | 1 | Database | Done |
 | 2 | Messaging and ML proof | Done |
-| 3 | Authentication | Not started |
+| 3 | Authentication | Done |
 | 4 | Desktop shell, reference data, species | Not started |
 | 5 | Users and mobile shell | Not started |
 | 6 | Notifications | Not started |
@@ -31,7 +31,7 @@ Phase 3: Authentication. Not started.
 
 - .NET 10 LTS (`global.json`: 10.0.100 + rollForward latestFeature, also copied into Docker builds; Docker uses SDK 10.0.405, local machine has 10.0.102); Flutter 3.50.2; Docker 29.10, Compose v5.8.
 - Images: dotnet sdk `10.0.405-noble`, aspnet/runtime `10.0.16-noble`, mssql `2022-CU27-ubuntu-22.04`, rabbitmq `4.4.1-management`, smtp4dev `3.16.1`.
-- Packages: Swashbuckle.AspNetCore 11.0.1, RabbitMQ.Client 7.3.0 (in Services), Microsoft.ML.Vision 6.0.0 + SciSharp.TensorFlow.Redist 2.11.4 (Worker, Trainer), Microsoft.Extensions.* 10.0.15, EF Core (SqlServer, Design, HealthChecks) 10.0.16, BCrypt.Net-Next 4.2.0. EF 11 is out but targets .NET 11, so EF stays on 10.x.
+- Packages: Swashbuckle.AspNetCore 11.0.1, RabbitMQ.Client 7.3.0 (in Services), Microsoft.ML.Vision 6.0.0 + SciSharp.TensorFlow.Redist 2.11.4 (Worker, Trainer), Microsoft.Extensions.* 10.0.15, EF Core (SqlServer, Design, HealthChecks) 10.0.16, BCrypt.Net-Next 4.2.0, JwtBearer 10.0.16 (API), Microsoft.IdentityModel.JsonWebTokens 8.19.2 (Services), MailKit 5.1.0 (Worker). EF 11 is out but targets .NET 11, so EF stays on 10.x.
 - `dotnet-ef` 10.0.16 is a local tool (`dotnet-tools.json` in the repo root; run `dotnet tool restore` once).
 
 ## Decisions
@@ -69,10 +69,20 @@ Phase 3: Authentication. Not started.
 - Shared volume `file-storage` mounted at `FILE_STORAGE_PATH` in API and Worker; the Dockerfiles create that folder owned by the app user (build arg from .env) so the non-root user can write to a new volume.
 - Phase 2 "Done when" was shown with a temporary `POST /dev/species-prediction` (removed): the prediction is visible in the Worker log; the real flow (database, SignalR, polling) is phase 11. `FileStorageOptions` is registered only in the Worker until the API gets uploads (phase 7).
 
+- Auth: one session = one `RefreshToken` row; its id is the `sid` claim and `SessionValidator` checks it (not revoked, not expired, user active) on every request. Refresh replaces the hash in the same row with one conditional UPDATE. Roles are in the access token, so changing a user's roles (phase 5, 12) must revoke their sessions.
+- `/api/auth/refresh` is `[Authorize]` with the `ExpiredAccessToken` scheme (everything checked except the expiry), so `[AllowAnonymous]` stays on login, register and password reset only. The client sends the old access token in the header and the refresh token in the body.
+- The session check is one query per request and is not cached: SPEC 3 wants a logged-out or deactivated user refused at once, and it is one `EXISTS` on a primary key.
+- The publisher gives up after 5 s and throws `ServiceUnavailableException` (503); consumers keep waiting. `forgot-password` checks the broker before the user lookup, so an outage does not show who has an account. Passwords are limited to 72 bytes (BCrypt ignores the rest).
+- A fallback policy requires login on every endpoint without an attribute. `CurrentUserService` is in the API project because the Worker references Services and its container has no ASP.NET Core runtime.
+- `ErrorResponse.Errors` holds field errors (camelCase field -> messages). Added `ValidationException(field, message)` for service checks that belong to a field and `UnauthorizedException` (401).
+- New passwords: 8 to 50 characters with a letter and a digit (login does not check this, so `test` works). Reset code: 8 random characters, BCrypt hash, 15 minutes, one new code per 60 s, only the newest counts; a reset revokes all sessions. Refresh tokens are 256 random bits stored as SHA-256.
+- `EmailRequested` hides its body in `ToString()` because consumers log failed messages. MailKit 5.1.0 sends through `SmtpSendRequest`. `Microsoft.Bcl.Cryptography` 10.0.16 is pinned in Services (the transitive 10.0.2 is vulnerable).
+- Phase 5: anonymous read-only `GET /api/auth/register/cities` (search, paging) for the register form. CORS is decided in phase 15 (no client runs in a browser). Desktop refuses the User role in phase 4 by the roles in the login response.
+
 ## Open issues
 
-- Transitional, by design: `IMessagePublisher` in the API has no caller until phase 3 (reset e-mail); the prediction consumer has no producer until phase 11.
+- Transitional, by design: the prediction consumer has no producer until phase 11.
 
 ## Last session
 
-- 2026-12-13: phase 2 done (shared RabbitMQ connection, confirmed publisher, `MessageConsumer<T>` with 1-2-4-8 s retry, `FileStorage`, shared volume, `eTeren.ML.Trainer` with MobileNet V2 transfer learning, proof model loaded in the Worker container; prediction from Docker shown, test endpoint removed; one review round fixed). Next: `/start-phase 3` (register, login, refresh, logout with revocation, password reset e-mail through the Worker, current-user service, role policies).
+- 2026-12-13: phase 3 done (register, login, refresh, logout with revocation, password reset e-mail through the Worker, current-user service, session check on every request, field errors in `ErrorResponse`; 401 and 403 shown with a temporary controller, removed; one review round, seven findings fixed). No role-protected endpoint exists yet, so check 403 again on the first admin endpoints. Next: `/start-phase 4` (generic CRUD base, reference endpoints, species with images, Flutter desktop login, layout, reference data screen, species catalogue).

@@ -1,4 +1,5 @@
 using eTeren.Database.Entities;
+using eTeren.Model.Constants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,10 +9,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.Property(e => e.FirstName).HasMaxLength(50);
-        builder.Property(e => e.LastName).HasMaxLength(50);
-        builder.Property(e => e.Username).HasMaxLength(50);
-        builder.Property(e => e.Email).HasMaxLength(100);
+        builder.Property(e => e.FirstName).HasMaxLength(ValidationRules.NameMaxLength);
+        builder.Property(e => e.LastName).HasMaxLength(ValidationRules.NameMaxLength);
+        builder.Property(e => e.Username).HasMaxLength(ValidationRules.UsernameMaxLength);
+        builder.Property(e => e.Email).HasMaxLength(ValidationRules.EmailMaxLength);
         builder.Property(e => e.Phone).HasMaxLength(30);
         builder.Property(e => e.PasswordHash).HasMaxLength(100);
         builder.Property(e => e.ProfileImagePath).HasMaxLength(260);

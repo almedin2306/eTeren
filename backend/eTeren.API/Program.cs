@@ -1,8 +1,13 @@
+using eTeren.API.Auth;
+using eTeren.API.Errors;
 using eTeren.API.Middleware;
 using eTeren.Database;
 using eTeren.Database.Seed;
 using eTeren.Model.Options;
+using eTeren.Services.Auth;
 using eTeren.Services.Messaging;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -17,9 +22,35 @@ builder.Services.AddSingleton(RabbitMqOptions.FromConfiguration(builder.Configur
 builder.Services.AddSingleton<RabbitMqConnection>();
 builder.Services.AddSingleton<IMessagePublisher, RabbitMqMessagePublisher>();
 
-builder.Services.AddControllers();
+var jwtOptions = JwtOptions.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton(jwtOptions);
+builder.Services.AddSingleton(PasswordResetOptions.FromConfiguration(builder.Configuration));
+builder.Services.AddJwtAuthentication(jwtOptions);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddScoped<SessionValidator>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services
+    // Validation errors use the JSON field names (camelCase), so the client can match them to its form fields.
+    .AddControllers(options => options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ValidationErrorResponseFactory.Create);
 builder.Services.AddSwaggerGen(options =>
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "eTeren API", Version = "v1" }));
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "eTeren API", Version = "v1" });
+    options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste the accessToken returned by POST /api/auth/login.",
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, document)] = [],
+    });
+});
 builder.Services.AddHealthChecks().AddDbContextCheck<ETerenDbContext>("database");
 
 var app = builder.Build();
@@ -32,8 +63,10 @@ using (var scope = app.Services.CreateScope())
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 await app.RunAsync();

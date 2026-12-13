@@ -74,6 +74,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      smtp4dev:
+        condition: service_started
     restart: unless-stopped
 
 volumes:

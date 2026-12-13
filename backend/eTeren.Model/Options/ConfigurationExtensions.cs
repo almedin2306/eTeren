@@ -25,4 +25,15 @@ public static class ConfigurationExtensions
 
         return result;
     }
+
+    public static bool GetRequiredBool(this IConfiguration configuration, string key)
+    {
+        var value = configuration.GetRequiredValue(key);
+        if (!bool.TryParse(value, out var result))
+        {
+            throw new InvalidOperationException($"Environment variable '{key}' must be true or false, but was '{value}'.");
+        }
+
+        return result;
+    }
 }
