@@ -5,7 +5,10 @@ using eTeren.Database;
 using eTeren.Database.Seed;
 using eTeren.Model.Options;
 using eTeren.Services.Auth;
+using eTeren.Services.Catalogue;
+using eTeren.Services.Files;
 using eTeren.Services.Messaging;
+using eTeren.Services.Reference;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
@@ -15,8 +18,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 var databaseOptions = DatabaseOptions.FromConfiguration(builder.Configuration);
 builder.Services.AddDbContext<ETerenDbContext>(options => options.UseSqlServer(databaseOptions.ConnectionString));
+builder.Services.AddScoped<SpeciesSeeder>();
 builder.Services.AddScoped<DataSeeder>();
 builder.Services.AddScoped<DatabaseInitializer>();
+
+builder.Services.AddSingleton(FileStorageOptions.FromConfiguration(builder.Configuration));
+builder.Services.AddSingleton<FileStorage>();
 
 builder.Services.AddSingleton(RabbitMqOptions.FromConfiguration(builder.Configuration));
 builder.Services.AddSingleton<RabbitMqConnection>();
@@ -31,6 +38,10 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<SessionValidator>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddReferenceServices();
+builder.Services.AddScoped<SpeciesService>();
+builder.Services.AddScoped<SpeciesImageService>();
 
 builder.Services
     // Validation errors use the JSON field names (camelCase), so the client can match them to its form fields.

@@ -6,9 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace eTeren.Database.Seed;
 
-// Runtime seeder. Idempotent: a reference table is filled only while it is empty and a test account only while its
-// username does not exist, so restarting the API never duplicates rows.
-public class DataSeeder(ETerenDbContext db, ILogger<DataSeeder> logger)
+// Runtime seeder. Idempotent: a reference table and the species catalogue are filled only while they are empty and a test
+// account only while its username does not exist, so restarting the API never duplicates rows.
+public class DataSeeder(ETerenDbContext db, SpeciesSeeder speciesSeeder, ILogger<DataSeeder> logger)
 {
     public async Task SeedAsync(CancellationToken cancellationToken)
     {
@@ -31,8 +31,12 @@ public class DataSeeder(ETerenDbContext db, ILogger<DataSeeder> logger)
         var addedUsers = await SeedTestUsersAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
+        var addedSpecies = await speciesSeeder.SeedAsync(cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+
         await transaction.CommitAsync(cancellationToken);
-        logger.LogInformation("Seeding finished; {Count} test account(s) added.", addedUsers);
+        logger.LogInformation("Seeding finished; {UserCount} test account(s) and {SpeciesCount} species added.",
+            addedUsers, addedSpecies);
     }
 
     private static async Task AddIfEmptyAsync<T>(DbSet<T> set, IEnumerable<T> rows, CancellationToken cancellationToken)

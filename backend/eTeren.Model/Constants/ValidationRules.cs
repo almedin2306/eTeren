@@ -6,6 +6,25 @@ public static class ValidationRules
     public const int NameMaxLength = 50;
     public const int EmailMaxLength = 100;
 
+    public const int ReferenceNameMaxLength = 100;
+    public const string ReferenceNameMessage = "Enter a name of 1 to 100 characters.";
+
+    public const int ImageMaxMegabytes = 10;
+    public const int ImageMaxBytes = ImageMaxMegabytes * 1024 * 1024;
+    public const string ImageMessage = "Choose a JPG or PNG image of at most 10 MB.";
+
+    public const int SpeciesMaxImages = 10;
+    public const int SpeciesNameMaxLength = 150;
+    public const string ScientificNameMessage = "Enter a scientific name of 1 to 150 characters, for example Saga pedo.";
+    public const int DescriptionMaxLength = 2000;
+
+    public const int SearchMaxLength = 100;
+
+    public const double LatitudeMin = -90;
+    public const double LatitudeMax = 90;
+    public const double LongitudeMin = -180;
+    public const double LongitudeMax = 180;
+
     public const int UsernameMaxLength = 50;
     public const string UsernamePattern = @"^[A-Za-z0-9._\-]{3,50}$";
     public const string UsernameMessage = "Enter 3 to 50 characters: letters, digits, dot, dash or underscore.";

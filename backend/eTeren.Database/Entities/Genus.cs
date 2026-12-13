@@ -1,6 +1,6 @@
 namespace eTeren.Database.Entities;
 
-public class Genus
+public class Genus : IReferenceEntity
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

@@ -12,6 +12,9 @@ public static class ErrorResponseExtensions
         IReadOnlyDictionary<string, string[]>? errors = null)
     {
         context.Response.StatusCode = status;
+
+        // An endpoint may already have allowed caching of its answer (species images); that does not hold for an error.
+        context.Response.Headers.CacheControl = "no-store";
         return context.Response.WriteAsJsonAsync(new ErrorResponse(status, message, context.GetTraceId(), errors));
     }
 }

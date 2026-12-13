@@ -1,4 +1,5 @@
 using eTeren.Database.Entities;
+using eTeren.Model.Constants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,7 +9,7 @@ public class LifeStageConfiguration : IEntityTypeConfiguration<LifeStage>
 {
     public void Configure(EntityTypeBuilder<LifeStage> builder)
     {
-        builder.Property(e => e.Name).HasMaxLength(100);
+        builder.Property(e => e.Name).HasMaxLength(ValidationRules.ReferenceNameMaxLength);
         builder.HasIndex(e => e.Name).IsUnique();
     }
 }

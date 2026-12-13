@@ -11,6 +11,11 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
   </ItemGroup>
 
+  <!-- Photos of the seeded species, copied to the output of the API. -->
+  <ItemGroup>
+    <None Update="Seed\Images\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\eTeren.Model\eTeren.Model.csproj" />
   </ItemGroup>

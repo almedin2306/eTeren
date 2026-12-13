@@ -1,6 +1,6 @@
 namespace eTeren.Database.Entities;
 
-public class TripDifficulty
+public class TripDifficulty : IReferenceEntity
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

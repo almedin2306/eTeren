@@ -7,8 +7,8 @@ using eTeren.Model.Exceptions;
 using eTeren.Model.Options;
 using eTeren.Model.Requests;
 using eTeren.Model.Responses;
+using eTeren.Services.Crud;
 using eTeren.Services.Messaging;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -29,9 +29,6 @@ public sealed class AuthService(
 
     // Stops repeated requests from filling an inbox and from invalidating a code that is being typed.
     private static readonly TimeSpan ResetCodeCooldown = TimeSpan.FromSeconds(60);
-
-    // SQL Server error number for a duplicate value in a unique index.
-    private const int UniqueIndexViolation = 2601;
 
     public async Task<UserResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -70,7 +67,7 @@ public sealed class AuthService(
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: UniqueIndexViolation })
+        catch (DbUpdateException exception) when (exception.IsUniqueIndexViolation())
         {
             // Two registrations passed the checks above at the same moment; the unique index let only one through.
             throw new BusinessException("This username or e-mail has just been taken. Choose another one.");

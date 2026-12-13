@@ -1,6 +1,6 @@
 namespace eTeren.Database.Entities;
 
-public class Subcategory
+public class Subcategory : IReferenceEntity
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

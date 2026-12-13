@@ -1,6 +1,6 @@
 namespace eTeren.Database.Entities;
 
-public class Country
+public class Country : IReferenceEntity
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

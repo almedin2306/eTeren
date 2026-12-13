@@ -1,6 +1,6 @@
 namespace eTeren.Database.Entities;
 
-public class Species
+public class Species : IEntity
 {
     public int Id { get; set; }
     public string ScientificName { get; set; } = string.Empty;
